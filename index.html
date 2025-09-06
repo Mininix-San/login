@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copiador de Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #7e57c2;
+            --secondary-color: #5e35b1;
+            --accent-color: #b39ddb;
+            --gold-color: #ffd700;
+            --text-color: #f5f5f5;
+            --panel-bg: rgba(94, 53, 177, 0.25);
+            --panel-border: rgba(255, 215, 0, 0.3);
+            --input-bg: rgba(255, 255, 255, 0.1);
+            --input-border: rgba(255, 215, 0, 0.5);
+            --button-primary: linear-gradient(135deg, #9c27b0, #673ab7);
+            --button-hover: linear-gradient(135deg, #673ab7, #9c27b0);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+        
+        body {
+            /* BACKGROUND RESTAURADO */
+            background-image: url('https://lh3.googleusercontent.com/d/1ECtr_z7YWp_QugVyvTQBWTiV9d88m5zS');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden; /* Evita barras de rolagem por causa das partículas */
+        }
+        
+        /* Efeito de overlay escuro sobre o background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(20,20,30,0.8) 100%);
+            z-index: -1;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            z-index: 2; /* Garante que o painel fique acima das partículas */
+        }
+        
+        .panel {
+            background: var(--panel-bg);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            border: 1px solid var(--panel-border);
+            backdrop-filter: blur(10px);
+        }
+        
+        .panel-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: var(--gold-color);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            background: var(--input-bg);
+            color: var(--text-color);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--gold-color);
+            box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.3);
+        }
+        
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: var(--button-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background: var(--button-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+        }
+        
+        .tooltip {
+            position: fixed;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            transform: translate(-50%, -120%);
+        }
+
+        /* ESTILOS PARA PARTÍCULAS */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: var(--gold-color);
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+
+        /* ESTILOS PARA ANIMAÇÃO DE ESTRELAS */
+        .star-effect {
+            position: fixed;
+            font-size: 24px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: popAndFade 1s forwards;
+        }
+
+        @keyframes popAndFade {
+            0% {
+                transform: translate(0, 0) scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: translate(var(--x), var(--y)) scale(1.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--x), calc(var(--y) - 50px)) scale(0.5);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles-container" id="particles"></div>
+
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">
+                <h2>📋 Dados da Conta</h2>
+            </div>
+            
+            <div class="login-section">
+                <div class="form-group">
+                    <label for="login">Login:</label>
+                    <input type="text" id="login" placeholder="Digite o login">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="text" id="password" placeholder="Digite a senha">
+                </div>
+                
+                <div class="form-group">
+                    <label for="nickname">Nickname:</label>
+                    <input type="text" id="nickname" placeholder="Digite o nickname">
+                </div>
+                
+                <div class="form-group">
+                    <label for="level">Level:</label>
+                    <input type="text" id="level" placeholder="Digite o level">
+                </div>
+                
+                <div class="form-group">
+                    <label for="server">Server:</label>
+                    <input type="text" id="server" placeholder="Digite o servidor">
+                </div>
+                
+                <div class="form-group">
+                    <label for="metodoLogin">Método de Login:</label>
+                    <input type="text" id="metodoLogin" placeholder="Ex: Facebook, Google, etc.">
+                </div>
+
+                <button class="btn" onclick="copyLoginDetails(event)">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    Copiar Dados da Conta
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        let audioContext;
+        let audioInitialized = false;
+
+        // Inicializa o sistema de áudio e partículas quando a página carrega
+        window.onload = function() {
+            initAudio();
+            initParticles();
+        };
+
+        // ===================================
+        // === SISTEMA DE ÁUDIO E EFEITOS ====
+        // ===================================
+
+        // Inicializa o contexto de áudio
+        function initAudio() {
+            try {
+                if (audioInitialized) return;
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                audioInitialized = true;
+                setupAudioEvents();
+            } catch (e) {
+                console.error("Web Audio API não é suportada neste navegador.", e);
+            }
+        }
+
+        // Toca um som simples (sem arquivos externos)
+        function playSound(type) {
+            if (!audioInitialized) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            if (type === 'type') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(600 + Math.random() * 100, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.03, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.1);
+            } else if (type === 'success') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.2);
+            }
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+
+        // Adiciona o evento de som de digitação a todos os inputs
+        function setupAudioEvents() {
+            document.querySelectorAll('input[type="text"]').forEach(input => {
+                input.addEventListener('keydown', () => playSound('type'));
+            });
+        }
+        
+        // Inicializa o efeito de partículas no fundo
+        function initParticles() {
+            const container = document.getElementById("particles");
+            for (let i = 0; i < 40; i++) {
+                const particle = document.createElement("div");
+                particle.classList.add("particle");
+                const size = Math.random() * 3 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}vw`;
+                particle.style.top = `${Math.random() * 100}vh`;
+                container.appendChild(particle);
+            }
+        }
+
+        // Função para criar as estrelas
+        function createStar(x, y) {
+            const star = document.createElement('div');
+            star.classList.add('star-effect');
+            star.innerText = '✨';
+            star.style.left = `${x}px`;
+            star.style.top = `${y}px`;
+            
+            // Variáveis CSS para a animação
+            const randomX = (Math.random() - 0.5) * 150;
+            const randomY = (Math.random() - 0.5) * 150;
+            star.style.setProperty('--x', `${randomX}px`);
+            star.style.setProperty('--y', `${randomY}px`);
+
+            document.body.appendChild(star);
+            
+            // Remove o elemento da página após a animação
+            setTimeout(() => {
+                star.remove();
+            }, 1000);
+        }
+
+        // ===================================
+        // === FUNÇÕES PRINCIPAIS ============
+        // ===================================
+
+        function showTooltip(message, x, y) {
+            const tooltip = document.getElementById("tooltip");
+            tooltip.textContent = message;
+            tooltip.style.left = `${x}px`;
+            tooltip.style.top = `${y}px`;
+            tooltip.style.opacity = "1";
+            
+            setTimeout(() => {
+                tooltip.style.opacity = "0";
+            }, 2000);
+        }
+
+        function copyLoginDetails(event) {
+            // Tenta iniciar o áudio se o usuário clicar antes de digitar
+            if (!audioInitialized) initAudio();
+
+            const login = document.getElementById('login').value;
+            const password = document.getElementById('password').value;
+            const nickname = document.getElementById('nickname').value;
+            const level = document.getElementById('level').value;
+            const server = document.getElementById('server').value;
+            const metodoLogin = document.getElementById('metodoLogin').value;
+
+            if (!login && !password && !nickname && !level && !server && !metodoLogin) {
+                showTooltip("Preencha pelo menos um campo!", event.clientX, event.clientY);
+                return;
+            }
+
+            const textToCopy = `
+DADOS DA CONTA ⭐
+Login: ${login}
+Password: ${password}
+Nickname: ${nickname}
+Level: ${level}
+Server: ${server}
+Método de Login: ${metodoLogin}
+--------------------
+`.trim();
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showTooltip('Dados da conta copiados!', event.clientX, event.clientY);
+                playSound('success'); // Toca o som de sucesso
+
+                // Cria a "explosão" de estrelas
+                for (let i = 0; i < 15; i++) {
+                    createStar(event.clientX, event.clientY);
+                }
+            }).catch(err => {
+                console.error('Erro ao copiar:', err);
+                showTooltip('Falha ao copiar.', event.clientX, event.clientY);
+            });
+        }
+    </script>
+</body>
+</html>
